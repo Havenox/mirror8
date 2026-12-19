@@ -3,9 +3,9 @@
 > **Memória viva do projeto.** Atualize este arquivo ao final de cada fase ou marco relevante para que qualquer agente com contexto vazio retome imediatamente do ponto exato.
 
 - **Última atualização:** 2026-12-19
-- **Fase atual:** **Fase 3 concluída** → executando **Fase 4 (Auditoria, Smoke Test Real no `Havenox-PC` & Polish Final)**.
-- **Repositório:** `G:\DEV\Mirror8` (branch `main`)
-- **Escopo concluído até aqui:** Fase 0 (docs/ADRs), Fase 1 (`Mirror8.Core` + 48/48 testes), Fase 2 (`Mirror8.Audio` WASAPI/COM/Smart Idle/Drift) e **Fase 3 (`Mirror8.App` — Tray Flyout WPF + DWM Acrylic + toggle global Pausar/Retomar + DSP inline 6 bandas — 0 warnings, 0 CVEs, publish `win-x64` OK)**.
+- **Fase atual:** **Fases 1 a 4 (implementação + auditoria + smoke test real) concluídas** — pronto para validação auditiva/visual interativa pelo usuário no `Havenox-PC`.
+- **Repositório:** `G:\DEV\Mirror8` (branch `main` · remoto `git@github.com:Havenox/mirror8.git`)
+- **Escopo concluído até aqui:** Fase 0 (docs/ADRs), Fase 1 (`Mirror8.Core` + `Mirror8.Core.Tests`), Fase 2 (`Mirror8.Audio` WASAPI/COM/Smart Idle/Drift), Fase 3 (`Mirror8.App` Tray Flyout WPF + DWM Acrylic + toggle global Pausar/Retomar + DSP inline 6 bandas) e **Fase 4 (auditoria hot path zero-alloc, zero hardcode, smoke test real COM/WASAPI nos 5 endpoints do `Havenox-PC`, smoke test de boot do `Mirror8.App.exe` sem erros em log, `publish win-x64` em `artifacts/publish/`).**
 
 ---
 
@@ -50,19 +50,27 @@ Inspeção somente leitura realizada em 2026-12-19:
   - `TrayIconService` com ícone vetorial dinâmico, `TrayPlacementHelper` DPI-aware, `SingleInstanceGuard`, `AutostartService` (`HKCU\...\Run` somente sob toggle do usuário).
   - `OutputsView` (header com badge vivo + **toggle global Pausar/Retomar** sem perder destinos + popover de configurações + card Fonte `0 ms` + cards de destino), `DeviceDspView` (Boost amber + Soft-Limiter + EQ 6 bandas com curva vetorial `EqCurveControl` e pills de frequência editáveis `20–20000` / sufixo `k` + presets + Reset), `FlyoutWindow` (`160 ms` fade/slide, light-dismiss `180 ms`, `Esc` contextual).
   - `dotnet build -c Release`: **0 warnings**, `dotnet test`: **48/48**, **0 CVEs**, `dotnet publish win-x64`: **OK** (`artifacts/publish/`).
-- [ ] **Fase 4 — Validação Real no `Havenox-PC`, Auditoria & Polish Final**
+- [x] **Fase 4 — Validação Real no `Havenox-PC`, Auditoria & Polish Final**
+  - Auditoria hot path confirmada: zero alocações (`new`), zero LINQ e zero `lock` dentro dos loops de áudio (`CaptureWorker`, `RenderSinkWorker`, `LockFreeRingBuffer`, `DriftCompensator`, `DeviceDspChain`, `SixBandEqualizer`, `BiquadFilter`). Zero Device IDs hardcoded em `src/`.
+  - Smoke test real COM/WASAPI no `Havenox-PC` (`Win11 Build 26300`): enumerou corretamente os 5 endpoints ativos (`H868 Wireless headset` como padrão, `HyperX Cloud Stinger Core (Wireless) – PS`, `Steam Streaming Microphone/Speakers` e `Realtek HD Audio 2nd output`); `MasterVolumeMonitor` anexou e leu `scalar`/`muted` sem exceção COM.
+  - Smoke test de boot do `artifacts/publish/Mirror8.App.exe`: iniciou residente sem exceções (`LOG_BYTES_ADDED=0`, `ORPHAN_PROCESSES=0` ao encerrar).
+  - Exit Gates finais: `dotnet build -c Release` (**0 erros, 0 warnings**), `dotnet test -c Release` (**48/48**), `dotnet list package --vulnerable --include-transitive` (**0 CVEs**), `dotnet publish win-x64` (**OK**).
+  - *Pendente apenas validação auditiva/visual interativa pelo usuário* (ouvir simultaneamente H868 + Realtek P2, testar volume do teclado, Boost/EQ ao vivo, Acrylic visual e coexistência com Soundpad/OBS).
 
 ---
 
-## Próximo Passo Imediato (Para o Próximo Agente)
+## Como Executar / Validar no `Havenox-PC`
 
-1. Ler os documentos na ordem definida em [AGENTS.md](../AGENTS.md#1-protocolo-de-leitura-obrigatória-contexto-vazio).
-2. Iniciar a **Fase 1** descrita em [docs/plans/01-implementation-plan.md](plans/01-implementation-plan.md):
-   - Criar `Mirror8.sln`, `src/Mirror8.Core/Mirror8.Core.csproj` (`net10.0`) e `tests/Mirror8.Core.Tests/Mirror8.Core.Tests.csproj` (`net10.0`).
-   - Implementar contratos de domínio (`Models/`), persistência atômica JSON (`Persistence/`), `LockFreeRingBuffer` + `DriftCompensator` (`Buffering/`), e DSP puro (`Dsp/`: `BiquadFilter`, `SixBandEqualizer`, `VolumeBooster`, `SoftLimiter`, `DeviceDspChain`, `EqPresets`).
-   - Escrever testes xUnit cobrindo bypass puro, matemática do EQ, Soft-Limiter anti-clipping/NaN, Ring Buffer wrap-around/underrun/overrun, compensação de drift e persistência JSON atômica.
-   - Rodar `dotnet build`, `dotnet test` e `dotnet list package --vulnerable --include-transitive`.
-   - Atualizar este arquivo marcando Fase 1 como `[x]` e commitar atomicamente.
+```powershell
+# Executar o binário publicado (fica residente na Área de Notificação)
+G:\DEV\Mirror8\artifacts\publish\Mirror8.App.exe
+```
+
+1. Clique no ícone do **Mirror 8** na Área de Notificação do Windows 11.
+2. Confirme a fonte padrão (`H868 Wireless headset`) e ative o switch em `Realtek HD Audio 2nd output` (e/ou `HyperX`).
+3. Teste o botão **Pausar/Retomar** no topo direito (pausa sem perder os destinos marcados), o **Sync Volume** (`⇄`) com as teclas do teclado e a sub-tela **`DSP`** (Boost amber + Soft-Limiter + EQ 6 bandas editável).
+4. Para testar sem depender do `settings.json` real, defina `$env:MIRROR8_SETTINGS_PATH`.
+5. Para encerrar completamente, clique em `⚙ → Sair` (ou botão direito na bandeja → `Sair`).
 
 ---
 

@@ -32,7 +32,7 @@ Apps (YouTube, Spotify, Jogos, Discord)
 ## Funcionalidades Principais
 
 - **Zero-Driver & Sem Pausas:** usa exclusivamente APIs nativas Win32/COM Core Audio (`WASAPI`). Não instala drivers de kernel, não injeta APO no registro e coexiste pacificamente com **Soundpad**, **OBS Studio**, **ASIO** e anti-cheats.
-- **Fan-out Dinâmico (`0..N` Destinos):** replique o áudio simultaneamente para nenhum, um ou vários dispositivos ativos com hot-plug automático (`IMMNotificationClient`).
+- **Fan-out Dinâmico (`0..N` Destinos) + Pausa Global:** replique o áudio simultaneamente para nenhum, um ou vários dispositivos ativos com hot-plug automático (`IMMNotificationClient`), ou pause/retome todo o espelhamento em 1 clique sem perder os destinos marcados.
 - **Troca do Padrão do Windows na Própria UI:** altere o dispositivo padrão de áudio do Windows em 1 clique via `IPolicyConfig`; o loopback acompanha automaticamente.
 - **Smart Idle por Silêncio:** quando não há áudio sendo reproduzido, o motor entra em repouso (`~0,00% CPU`) e acorda instantaneamente ao chegar o primeiro frame sonoro.
 - **Volume Individual + Sync Mestre:** cada destino tem seu próprio slider de volume e opção de acompanhar (ou desvincular) o volume/mute mestre do Windows (`IAudioEndpointVolumeCallback`).
@@ -62,15 +62,15 @@ Apps (YouTube, Spotify, Jogos, Discord)
 - **Sistema:** Windows 11 (Build `22621+`; testado/planejado em **Windows 11 Pro Build 26300**).
 - **SDKs:** `.NET 10 SDK` (`10.0.302+`) e Windows SDK `10.0.26100.0`.
 
-> **Estado atual do repositório:** Fase 0 concluída (documentação, ADRs, design system e plano de implementação prontos). Os arquivos `.sln`, `.csproj` e código C# serão criados na Fase 1 conforme o [Plano de Implementação](docs/plans/01-implementation-plan.md).
+> **Estado atual do repositório:** Fases 0 a 4 implementadas, auditadas e publicadas (`artifacts/publish/Mirror8.App.exe`), com **0 erros, 0 warnings, 48/48 testes verdes e 0 CVEs**. Pronto para uso e validação auditiva/visual interativa no `Havenox-PC`.
 
-Comandos padrão a partir da Fase 1:
+Comandos de build, teste, auditoria e execução:
 
 ```powershell
 # Compilar em Release (0 erros, 0 warnings)
 dotnet build Mirror8.sln -c Release
 
-# Executar testes unitários
+# Executar testes unitários (48/48)
 dotnet test Mirror8.sln -c Release
 
 # Auditar vulnerabilidades de pacotes (incl. transitivos)
@@ -78,6 +78,9 @@ dotnet list Mirror8.sln package --vulnerable --include-transitive
 
 # Publicar build local do app desktop
 dotnet publish src/Mirror8.App/Mirror8.App.csproj -c Release -r win-x64 --self-contained false -o artifacts/publish
+
+# Executar (ícone na Área de Notificação)
+.\artifacts\publish\Mirror8.App.exe
 ```
 
 ---
