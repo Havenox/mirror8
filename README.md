@@ -1,4 +1,7 @@
-# Mirror 8
+<h1>
+  <img src="docs/assets/mirror8-icon.png" alt="Mirror 8" width="34" height="34" align="absmiddle" />
+  Mirror 8
+</h1>
 
 > Espelhador de áudio em tempo real **Zero-Driver** para Windows 11 com **DSP pós-sinal individual por dispositivo** (Volume Boost + Soft-Limiter + EQ Paramétrico de 6 bandas) e interface **Tray Flyout** em estilo *Mixer 8 v2 Ultra-Dark Studio + Apple Liquid Glass*.
 
@@ -39,9 +42,9 @@ Apps (YouTube, Spotify, Jogos, Discord)
 - **Compensação de Clock Drift:** ring buffer lock-free SPSC com micro-resampling adaptativo (`±0,2%`) por destino para manter codecs diferentes (ex.: Realtek HDA vs. dongle USB) sincronizados por dias sem estalos nem atraso crescente.
 - **DSP Pós-Sinal Individual (Padrão `OFF`, Bypass Puro):**
   - **Volume Boost (`0 dB` a `+18 dB`)** independente por dispositivo + **Soft-Limiter** anti-clipping (`ON` por padrão quando o Boost está ativo).
-  - **Equalizador Paramétrico de 6 Bandas** independente por dispositivo (frequência configurável de `20 Hz` a `20.000 Hz`, ganho de `-12 dB` a `+12 dB`, fator `Q` default `1.0`, presets rápidos e gráfico vetorial da curva em tempo real).
+  - **Equalizador Paramétrico de 6 Bandas** independente por dispositivo (frequência configurável de `20 Hz` a `20.000 Hz`, ganho de `-12 dB` a `+12 dB`, fator `Q` default `1.0`, presets rápidos e gráfico vetorial interativo em tempo real com **arraste direto dos nós** — vertical = dB, horizontal = frequência, bloqueado para não cruzar bandas vizinhas).
   - Persistência automática por `Device ID` do Windows em `%AppData%\Mirror8\settings.json`.
-- **Tray Flyout (*Liquid Glass Dark*):** ícone discreto na Área de Notificação do Windows 11. Clique abre uma janelinha translúcida com **DWM Acrylic nativo**, cantos arredondados (`20 px`), paleta ultra-dark e acento verde Família 8 (`#1ED760`), fechando automaticamente ao clicar fora.
+- **Tray Flyout (*Liquid Glass Dark*):** ícone oficial Mirror 8 na Área de Notificação do Windows 11, no executável e no instalador. Clique abre uma janelinha translúcida com **DWM Acrylic nativo** (recorte de cantos exclusivamente pelo Windows, sem borda dupla), paleta ultra-dark e acento verde Família 8 (`#1ED760`), fechando automaticamente ao clicar fora.
 
 ---
 
@@ -62,9 +65,20 @@ Apps (YouTube, Spotify, Jogos, Discord)
 - **Sistema:** Windows 11 (Build `22621+`; testado/planejado em **Windows 11 Pro Build 26300**).
 - **SDKs:** `.NET 10 SDK` (`10.0.302+`) e Windows SDK `10.0.26100.0`.
 
-> **Estado atual do repositório:** Fases 0 a 4 implementadas, auditadas e publicadas (`artifacts/publish/Mirror8.App.exe`), com **0 erros, 0 warnings, 48/48 testes verdes e 0 CVEs**. Pronto para uso e validação auditiva/visual interativa no `Havenox-PC`.
+> **Estado atual do repositório:** Fases 0 a 4 concluídas, com ícone oficial unificado (`.exe`, janela, instalador, wizard de instalação e GitHub), ajustes de cantos DWM e EQ interativo por arraste finalizados, e distribuição oficial **v0.1.0** publicada na pasta [`dist/`](dist/) (versão portátil + instalador Windows Inno Setup 6). **0 erros, 0 warnings, 48/48 testes verdes e 0 CVEs.**
 
-Comandos de build, teste, auditoria e execução:
+## Download & Distribuição (`dist/`)
+
+| Arquivo | Tipo | Uso |
+| :--- | :--- | :--- |
+| `dist/Mirror8_Windows_PC_Instalador_v0.1.0.exe` | Instalador padrão Windows (Inno Setup 6) | Instala no perfil do usuário (sem exigir Admin por padrão), cria atalho no Menu Iniciar e oferece atalho na Área de Trabalho e autostart opcional. |
+| `dist/Mirror8_Windows_PC_Portable_v0.1.0.zip` | Portátil (compactado) | Basta extrair e executar `Mirror8.App.exe` — zero instalação e zero alterações no registro. |
+| `dist/Mirror8_Windows_PC_Portable_v0.1.0/` | Portátil (pasta pronta) | Pasta pronta para execução direta. |
+| `dist/SHA256SUMS_v0.1.0.txt` | Integridade | Hashes SHA-256 dos pacotes publicados. |
+
+> **Requisito:** Windows 11 (Build `22621+`) e **.NET 10 Desktop Runtime (x64)**.
+
+Comandos de build, teste, auditoria e empacotamento:
 
 ```powershell
 # Compilar em Release (0 erros, 0 warnings)
@@ -76,11 +90,8 @@ dotnet test Mirror8.sln -c Release
 # Auditar vulnerabilidades de pacotes (incl. transitivos)
 dotnet list Mirror8.sln package --vulnerable --include-transitive
 
-# Publicar build local do app desktop
-dotnet publish src/Mirror8.App/Mirror8.App.csproj -c Release -r win-x64 --self-contained false -o artifacts/publish
-
-# Executar (ícone na Área de Notificação)
-.\artifacts\publish\Mirror8.App.exe
+# Gerar distribuição completa em /dist (portátil + .zip + instalador Inno Setup 6 + SHA256SUMS)
+pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/build-dist.ps1
 ```
 
 ---

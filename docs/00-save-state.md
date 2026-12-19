@@ -3,17 +3,25 @@
 > **Memória viva do projeto.** Atualize este arquivo ao final de cada fase ou marco relevante para que qualquer agente com contexto vazio retome imediatamente do ponto exato.
 
 - **Última atualização:** 2026-12-19
-- **Fase atual:** **Fases 1 a 4 (implementação + auditoria + smoke test real) concluídas** — pronto para validação auditiva/visual interativa pelo usuário no `Havenox-PC`.
+- **Fase atual:** **Fases 1 a 4 + Ícone Unificado + Distribuição `/dist` (v0.1.0) concluídas** — pronto para uso final e validação auditiva/visual interativa no `Havenox-PC`.
 - **Repositório:** `G:\DEV\Mirror8` (branch `main` · remoto `git@github.com:Havenox/mirror8.git`)
-- **Escopo concluído até aqui:** Fase 0 (docs/ADRs), Fase 1 (`Mirror8.Core` + `Mirror8.Core.Tests`), Fase 2 (`Mirror8.Audio` WASAPI/COM/Smart Idle/Drift), Fase 3 (`Mirror8.App` Tray Flyout WPF + DWM Acrylic + toggle global Pausar/Retomar + DSP inline 6 bandas) e **Fase 4 (auditoria hot path zero-alloc, zero hardcode, smoke test real COM/WASAPI nos 5 endpoints do `Havenox-PC`, smoke test de boot do `Mirror8.App.exe` sem erros em log, `publish win-x64` em `artifacts/publish/`).**
+- **Escopo concluído até aqui:** Fase 0 (docs/ADRs), Fase 1 (`Mirror8.Core` + `Mirror8.Core.Tests`), Fase 2 (`Mirror8.Audio` WASAPI/COM/Smart Idle/Drift), Fase 3 (`Mirror8.App` Tray Flyout WPF + DWM Acrylic + toggle global Pausar/Retomar + DSP inline 6 bandas), Fase 4 (auditoria hot path zero-alloc, smoke test real COM/WASAPI e `AudioEngine`), **ajustes pós-Fase 4** (cantos recortados exclusivamente pelo DWM + gráfico EQ interativo por arraste com bloqueio entre vizinhas — `13b8d39`, `bb2e661`), **ícone oficial unificado** (`mirror8.ico`, `mirror8-icon.png`, `mirror8-icon.svg`, wizard BMPs) e **distribuição oficial em `dist/`** (portátil + `.zip` + instalador padrão Windows Inno Setup 6).
 
 ---
 
-## Ajustes após a Fase 4
+## Ajustes após a Fase 4 (Consolidados)
 
-- O DWM recorta a janela inteira. A película WPF permanece fixa durante a abertura. O gráfico permite arrastar cada banda em frequência e ganho, respeitando as vizinhas.
-- Build Release limpo, 48 testes aprovados e zero pacotes vulneráveis. Verificação em memória do controle WPF, dos limites de edição, do Reset e da cobertura dos quatro cantos. Falta conferir a composição DWM na tela.
-- A versão com os ajustes foi publicada em `artifacts/publish-eq/Mirror8.App.exe` porque a instância em execução bloqueava a pasta original.
+- **Cantos arredondados (`13b8d39`):** DWM recorta exclusivamente o contorno externo da janela; película WPF fixa durante a abertura (sem borda/arredondamento duplo).
+- **Equalizador interativo (`bb2e661`):** arraste direto das 6 bolinhas no gráfico (`EqCurveControl`) — vertical ajusta dB, horizontal ajusta frequência com bloqueio entre bandas vizinhas, sincronizado com sliders, pills de frequência e `Reset`.
+- **Ícone oficial unificado:** gerado via `scripts/generate-assets.py` (supersampling 4× fiel ao `TrayIconService.cs`, com alpha compositing correto) em:
+  - `src/Mirror8.App/Assets/mirror8.ico` (multi-resolução `16..256 px` — aplicado no `Mirror8.App.exe`, `FlyoutWindow`, `SetupIconFile` e janela de instalação).
+  - `docs/assets/mirror8-icon.png` (`256×256`, usado no título do `README.md` no GitHub) e `docs/assets/mirror8-icon.svg`.
+  - `installer/wizard-small.bmp` (`55×58`) e `installer/wizard-banner.bmp` (`164×314`) para o wizard moderno do Inno Setup 6.
+- **Distribuição oficial em `dist/` (via `scripts/build-dist.ps1`):**
+  - `dist/Mirror8_Windows_PC_Instalador_v0.1.0.exe` (Inno Setup 6.7.3, `2,30 MB`, ícone + wizard personalizados, PT-BR/EN, sem exigir Admin por padrão, autostart opcional desmarcado por padrão).
+  - `dist/Mirror8_Windows_PC_Portable_v0.1.0/` e `dist/Mirror8_Windows_PC_Portable_v0.1.0.zip` (`309 KB`).
+  - `dist/SHA256SUMS_v0.1.0.txt` e `dist/LEIA-ME.txt`.
+  - Pasta temporária `artifacts/publish-eq/` removida; `artifacts/publish/` atualizado com o build mais recente.
 
 ## Snapshot do Ambiente Alvo (`Havenox-PC`)
 
