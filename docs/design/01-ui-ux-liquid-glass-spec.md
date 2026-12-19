@@ -32,7 +32,7 @@ O **Mirror 8** é membro visual da **Família 8**, combinando a paleta **Ultra-D
 ### Geometria e Movimento
 - **Dimensão do Flyout:** `392 px` de largura × altura dinâmica entre `360 px` e `560 px` (scroll interno limpo se houver muitos dispositivos).
 - **Raios de canto:**
-  - Casca externa: `20 px` (alinhado ao `DWMWCP_ROUND` + clipping interno).
+  - Casca externa: recorte único nativo do DWM (`DWMWCP_ROUND`). A película WPF ocupa toda a janela.
   - Cards principais: `14 px` (borda `1px`).
   - Botões / pills / inputs: `10 px`–`12 px`.
   - Switches: cápsula completa (`999 px`).
@@ -59,7 +59,7 @@ O **Mirror 8** é membro visual da **Família 8**, combinando a paleta **Ultra-D
    - `DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE /* 38 */, ref dwmsbtTransientWindow /* 3 */, sizeof(int));`
    *(Nota: `DWMSBT_TRANSIENTWINDOW = 3` é o Acrylic real translúcido do Windows 11; fallback automático para `GlassBase` opaco `#F00D0D0D` em builds antigos.)*
 3. **Película de vidro sobre o Acrylic:**
-   - Dentro da raiz da janela, um `Border` com `Background` em gradiente vertical sutil (`#C8121212` topo → `#B80D0D0D` base) + borda `1px` `#24FFFFFF` e topo com brilho especular `#33FFFFFF` (opacidade muito suave).
+   - A película fixa usa gradiente vertical (`#C8121212` topo → `#B80D0D0D` base) até as extremidades. O DWM desenha o contorno externo. Apenas o conteúdo recebe a animação de abertura.
 
 ---
 

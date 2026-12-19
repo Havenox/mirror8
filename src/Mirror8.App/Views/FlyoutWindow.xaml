@@ -36,18 +36,15 @@
         </Style>
     </Window.Resources>
 
-    <!-- Película de vidro sutil sobre o DWM Acrylic nativo (cantos arredondados pelo DWMWCP_ROUND) -->
+    <!-- A película cobre toda a janela. Apenas o DWM recorta o contorno externo. -->
     <Border x:Name="GlassShell"
             Background="{StaticResource GlassShellGradientBrush}"
-            BorderBrush="{StaticResource GlassEdgeSpecularBrush}"
-            BorderThickness="1"
-            CornerRadius="20"
+            Padding="1"
             ClipToBounds="True">
-        <Border.RenderTransform>
-            <TranslateTransform x:Name="SlideTransform" Y="0" />
-        </Border.RenderTransform>
-
-        <Grid>
+        <Grid x:Name="FlyoutContent">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="SlideTransform" Y="0" />
+            </Grid.RenderTransform>
             <!-- Linha especular superior -->
             <Rectangle Height="1"
                        VerticalAlignment="Top"

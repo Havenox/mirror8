@@ -65,7 +65,7 @@ public sealed partial class FlyoutWindow : Window
 
         if (!wasVisible)
         {
-            GlassShell.Opacity = 0.0;
+            FlyoutContent.Opacity = 0.0;
             SlideTransform.Y = 12.0;
             Show();
             // Re-aplica após Show() para garantir DPI exato em monitores secundários com escala distinta.
@@ -81,7 +81,7 @@ public sealed partial class FlyoutWindow : Window
         DoubleAnimation fadeIn = new(0.0, 1.0, duration) { EasingFunction = ease };
         DoubleAnimation slideUp = new(12.0, 0.0, duration) { EasingFunction = ease };
 
-        GlassShell.BeginAnimation(OpacityProperty, fadeIn);
+        FlyoutContent.BeginAnimation(OpacityProperty, fadeIn);
         SlideTransform.BeginAnimation(TranslateTransform.YProperty, slideUp);
     }
 
