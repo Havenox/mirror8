@@ -1,0 +1,57 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0/win-x64",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {},
+    ".NETCoreApp,Version=v10.0/win-x64": {
+      "Mirror8.App/0.1.0": {
+        "dependencies": {
+          "Mirror8.Audio": "0.1.0",
+          "Mirror8.Core": "0.1.0"
+        },
+        "runtime": {
+          "Mirror8.App.dll": {}
+        }
+      },
+      "Mirror8.Audio/0.1.0": {
+        "dependencies": {
+          "Mirror8.Core": "0.1.0"
+        },
+        "runtime": {
+          "Mirror8.Audio.dll": {
+            "assemblyVersion": "0.1.0.0",
+            "fileVersion": "0.1.0.0"
+          }
+        }
+      },
+      "Mirror8.Core/0.1.0": {
+        "runtime": {
+          "Mirror8.Core.dll": {
+            "assemblyVersion": "0.1.0.0",
+            "fileVersion": "0.1.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Mirror8.App/0.1.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Mirror8.Audio/0.1.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Mirror8.Core/0.1.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

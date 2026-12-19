@@ -1,0 +1,2 @@
+d862d95d262ee3d8d0543ba5a8045db64391834a994807a873a6f0e4e447e6c1  Mirror8_Windows_PC_Instalador_v0.1.0.exe
+e7322a1f497ae698730196c7964b3ecc9d0370a3935c2432088da9fcb1b09c70  Mirror8_Windows_PC_Portable_v0.1.0.zip

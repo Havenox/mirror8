@@ -1,0 +1,23 @@
+Mirror 8 — Distribuição Windows x64 (v0.1.0)
+===============================================
+
+Arquivos desta pasta:
+  - Mirror8_Windows_PC_Instalador_v0.1.0.exe
+      Instalador padrão do Windows (Inno Setup 6).
+      Instala no perfil do usuário por padrão (sem exigir Administrador),
+      cria atalho no Menu Iniciar e permite opcionalmente atalho na Área
+      de Trabalho e iniciar junto com o Windows.
+
+  - Mirror8_Windows_PC_Portable_v0.1.0.zip  (e pasta Mirror8_Windows_PC_Portable_v0.1.0\)
+      Versão portátil: basta extrair e executar Mirror8.App.exe.
+      Não requer instalação nem altera o registro do Windows.
+
+  - SHA256SUMS_v0.1.0.txt
+      Hashes SHA-256 para conferência de integridade dos pacotes.
+
+Requisito do sistema:
+  - Windows 11 (Build 22621+ recomendado)
+  - .NET 10 Desktop Runtime (x64)
+
+Repositório oficial:
+  https://github.com/Havenox/mirror8
