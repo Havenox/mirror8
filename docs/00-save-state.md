@@ -13,13 +13,13 @@
 
 - **Cantos arredondados (`13b8d39`):** DWM recorta exclusivamente o contorno externo da janela; película WPF fixa durante a abertura (sem borda/arredondamento duplo).
 - **Equalizador interativo (`bb2e661`):** arraste direto das 6 bolinhas no gráfico (`EqCurveControl`) — vertical ajusta dB, horizontal ajusta frequência com bloqueio entre bandas vizinhas, sincronizado com sliders, pills de frequência e `Reset`.
-- **Ícone oficial unificado:** gerado via `scripts/generate-assets.py` (supersampling 4× fiel ao `TrayIconService.cs`, com alpha compositing correto) em:
+- **Identidade Eco** — dois oitos sobrepostos, menta e azul. A interface usa menta suave (`#64DCB8`) e a bandeja indica o estado com um ponto colorido. O script `scripts/generate-assets.py` usa o SVG como fonte para gerar os demais arquivos.
   - `src/Mirror8.App/Assets/mirror8.ico` (multi-resolução `16..256 px` — aplicado no `Mirror8.App.exe`, `FlyoutWindow`, `SetupIconFile` e janela de instalação).
   - `docs/assets/mirror8-icon.png` (`256×256`, usado no título do `README.md` no GitHub) e `docs/assets/mirror8-icon.svg`.
   - `installer/wizard-small.bmp` (`55×58`) e `installer/wizard-banner.bmp` (`164×314`) para o wizard moderno do Inno Setup 6.
 - **Distribuição oficial em `dist/` (via `scripts/build-dist.ps1`):**
-  - `dist/Mirror8_Windows_PC_Instalador_v0.1.0.exe` (Inno Setup 6.7.3, `2,30 MB`, ícone + wizard personalizados, PT-BR/EN, sem exigir Admin por padrão, autostart opcional desmarcado por padrão).
-  - `dist/Mirror8_Windows_PC_Portable_v0.1.0/` e `dist/Mirror8_Windows_PC_Portable_v0.1.0.zip` (`309 KB`).
+  - `dist/Mirror8_Windows_PC_Instalador_v0.1.0.exe` (Inno Setup 6.7.3, `2,36 MiB`, ícone + wizard personalizados, PT-BR/EN, sem exigir Admin por padrão, autostart opcional desmarcado por padrão).
+  - `dist/Mirror8_Windows_PC_Portable_v0.1.0/` e `dist/Mirror8_Windows_PC_Portable_v0.1.0.zip` (`458 KiB`).
   - `dist/SHA256SUMS_v0.1.0.txt` e `dist/LEIA-ME.txt`.
   - Pasta temporária `artifacts/publish-eq/` removida; `artifacts/publish/` atualizado com o build mais recente.
 
@@ -61,7 +61,7 @@ Inspeção somente leitura realizada em 2026-12-19:
   - `dotnet build -c Release`: **0 warnings**, **0 CVEs**.
 - [x] **Fase 3 — Interface Tray Flyout *Liquid Glass Dark* (`Mirror8.App`)**
   - WPF + DWM Acrylic real (`AllowsTransparency="False"`, `DWMSBT_TRANSIENTWINDOW = 3`, `DWMWCP_ROUND = 2`, fallback sólido).
-  - `TrayIconService` com ícone vetorial dinâmico, `TrayPlacementHelper` DPI-aware, `SingleInstanceGuard`, `AutostartService` (`HKCU\...\Run` somente sob toggle do usuário).
+  - `TrayIconService` com ícone Eco dinâmico, `TrayPlacementHelper` DPI-aware, `SingleInstanceGuard`, `AutostartService` (`HKCU\...\Run` somente sob toggle do usuário).
   - `OutputsView` (header com badge vivo + **toggle global Pausar/Retomar** sem perder destinos + popover de configurações + card Fonte `0 ms` + cards de destino), `DeviceDspView` (Boost amber + Soft-Limiter + EQ 6 bandas com curva vetorial `EqCurveControl` e pills de frequência editáveis `20–20000` / sufixo `k` + presets + Reset), `FlyoutWindow` (`160 ms` fade/slide, light-dismiss `180 ms`, `Esc` contextual).
   - `dotnet build -c Release`: **0 warnings**, `dotnet test`: **48/48**, **0 CVEs**, `dotnet publish win-x64`: **OK** (`artifacts/publish/`).
 - [x] **Fase 4 — Validação Real no `Havenox-PC`, Auditoria & Polish Final**
