@@ -59,14 +59,17 @@ public sealed partial class FlyoutWindow : Window
 
     public void ShowFlyout()
     {
+        bool wasVisible = IsVisible;
         UpdateAdaptiveHeight();
         TrayPlacementHelper.PositionNearTray(this, Width, Height);
 
-        if (!IsVisible)
+        if (!wasVisible)
         {
             GlassShell.Opacity = 0.0;
             SlideTransform.Y = 12.0;
             Show();
+            // Re-aplica após Show() para garantir DPI exato em monitores secundários com escala distinta.
+            TrayPlacementHelper.PositionNearTray(this, Width, Height);
         }
 
         _ = Activate();
