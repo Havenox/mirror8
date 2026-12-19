@@ -8,6 +8,7 @@ namespace Mirror8.App.ViewModels;
 internal sealed class EqBandViewModel : ObservableObject
 {
     private readonly Action _onChanged;
+    private readonly IReadOnlyList<EqBandViewModel> _bands;
     private float _frequencyHz;
     private float _gainDb;
     private float _qFactor;
@@ -15,9 +16,10 @@ internal sealed class EqBandViewModel : ObservableObject
     private string _editFrequencyText = string.Empty;
     private bool _suppressCallbacks;
 
-    public EqBandViewModel(int index, EqBandConfig config, Action onChanged)
+    public EqBandViewModel(IReadOnlyList<EqBandViewModel> bands, EqBandConfig config, Action onChanged)
     {
-        Index = index;
+        _bands = bands;
+        Index = bands.Count;
         _onChanged = onChanged;
         _frequencyHz = config.FrequencyHz;
         _gainDb = config.GainDb;
@@ -33,16 +35,11 @@ internal sealed class EqBandViewModel : ObservableObject
     public float FrequencyHz
     {
         get => _frequencyHz;
-        set
+        private set
         {
-            float clamped = Math.Clamp(value, EqBandConfig.MinFrequencyHz, EqBandConfig.MaxFrequencyHz);
-            if (SetProperty(ref _frequencyHz, clamped))
+            if (SetProperty(ref _frequencyHz, value))
             {
                 OnPropertyChanged(nameof(FrequencyLabel));
-                if (!_suppressCallbacks)
-                {
-                    _onChanged();
-                }
             }
         }
     }
@@ -77,7 +74,9 @@ internal sealed class EqBandViewModel : ObservableObject
         }
     }
 
-    public string FrequencyLabel => FrequencyParser.FormatShort(_frequencyHz);
+    public string FrequencyLabel => _frequencyHz % 100 == 0 && _frequencyHz >= 1000
+        ? (_frequencyHz / 1000).ToString("0.#'k'", CultureInfo.InvariantCulture)
+        : _frequencyHz.ToString("0", CultureInfo.InvariantCulture);
 
     public string GainLabel => _gainDb > 0.04f
         ? string.Create(CultureInfo.InvariantCulture, $"+{_gainDb:0.0}")
@@ -103,7 +102,7 @@ internal sealed class EqBandViewModel : ObservableObject
 
     public void BeginEditFrequency()
     {
-        EditFrequencyText = FrequencyLabel;
+        EditFrequencyText = FrequencyHz.ToString(CultureInfo.InvariantCulture);
         IsEditingFrequency = true;
     }
 
@@ -116,20 +115,39 @@ internal sealed class EqBandViewModel : ObservableObject
 
         if (FrequencyParser.TryParseHz(EditFrequencyText, out float parsedHz))
         {
-            FrequencyHz = parsedHz;
+            MoveTo(parsedHz, GainDb);
         }
 
         IsEditingFrequency = false;
     }
 
-    public void ApplyConfigSilent(EqBandConfig config)
+    public void MoveTo(float frequencyHz, float gainDb)
+    {
+        float min = Index == 0 ? EqBandConfig.MinFrequencyHz : _bands[Index - 1].FrequencyHz + 1;
+        float max = Index == _bands.Count - 1 ? EqBandConfig.MaxFrequencyHz : _bands[Index + 1].FrequencyHz - 1;
+        float frequency = Math.Clamp(frequencyHz, min, Math.Max(min, max));
+        float gain = Math.Clamp(gainDb, EqBandConfig.MinGainDb, EqBandConfig.MaxGainDb);
+        if (frequency == FrequencyHz && gain == GainDb)
+        {
+            return;
+        }
+
+        // Publica os dois eixos juntos para evitar um estado intermediário no áudio.
+        SetValuesSilent(frequency, gain, QFactor);
+        _onChanged();
+    }
+
+    public void ApplyConfigSilent(EqBandConfig config) =>
+        SetValuesSilent(config.FrequencyHz, config.GainDb, config.QFactor);
+
+    private void SetValuesSilent(float frequencyHz, float gainDb, float qFactor)
     {
         _suppressCallbacks = true;
         try
         {
-            FrequencyHz = config.FrequencyHz;
-            GainDb = config.GainDb;
-            QFactor = config.QFactor;
+            FrequencyHz = frequencyHz;
+            GainDb = gainDb;
+            QFactor = qFactor;
         }
         finally
         {

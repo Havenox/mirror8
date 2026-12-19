@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
+using Mirror8.App.ViewModels;
 using Mirror8.Core.Dsp;
 using Mirror8.Core.Models;
 
@@ -36,7 +38,7 @@ internal sealed class EqCurveControl : FrameworkElement
     public static readonly DependencyProperty BandsProperty =
         DependencyProperty.Register(
             nameof(Bands),
-            typeof(object),
+            typeof(IReadOnlyList<EqBandViewModel>),
             typeof(EqCurveControl),
             new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
@@ -61,9 +63,9 @@ internal sealed class EqCurveControl : FrameworkElement
             typeof(EqCurveControl),
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    public object? Bands
+    public IReadOnlyList<EqBandViewModel>? Bands
     {
-        get => GetValue(BandsProperty);
+        get => (IReadOnlyList<EqBandViewModel>?)GetValue(BandsProperty);
         set => SetValue(BandsProperty, value);
     }
 
@@ -85,24 +87,157 @@ internal sealed class EqCurveControl : FrameworkElement
         set => SetValue(IsEqEnabledProperty, value);
     }
 
-    protected override void OnRender(DrawingContext dc)
-    {
-        base.OnRender(dc);
+    private const double LeftInset = 28;
+    private const double TopInset = 10;
+    private double PlotWidth => ActualWidth - LeftInset - 8;
+    private double PlotHeight => ActualHeight - 2 * TopInset;
 
-        double width = ActualWidth;
-        double height = ActualHeight;
-        if (width < 20 || height < 20)
+    private EqBandViewModel? _draggedBand;
+    private Vector _grabOffset;
+
+    public EqCurveControl()
+    {
+        Focusable = true;
+        DataContextChanged += (_, _) => EndDrag();
+        IsVisibleChanged += (_, _) => EndDrag();
+    }
+
+    private Point NodePosition(EqBandViewModel band) => new(
+        FreqToX(band.FrequencyHz, LeftInset, PlotWidth),
+        DbToY(band.GainDb, TopInset, PlotHeight));
+
+    private EqBandViewModel? FindNode(Point pointer)
+    {
+        if (Bands is null || PlotWidth <= 0 || PlotHeight <= 0)
+        {
+            return null;
+        }
+
+        EqBandViewModel? nearest = null;
+        double bestDistance = 10 * 10;
+        foreach (EqBandViewModel band in Bands)
+        {
+            double distance = (pointer - NodePosition(band)).LengthSquared;
+            if (distance <= bestDistance)
+            {
+                nearest = band;
+                bestDistance = distance;
+            }
+        }
+
+        return nearest;
+    }
+
+    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonDown(e);
+        Point pointer = e.GetPosition(this);
+        if (FindNode(pointer) is not { } band)
         {
             return;
         }
 
-        const double padLeft = 28.0;
-        const double padRight = 8.0;
-        const double padTop = 10.0;
-        const double padBottom = 10.0;
+        Focus();
+        if (CaptureMouse())
+        {
+            _draggedBand = band;
+            _grabOffset = pointer - NodePosition(band);
+            Cursor = Cursors.SizeAll;
+            InvalidateVisual();
+            e.Handled = true;
+        }
+    }
 
-        double plotWidth = width - padLeft - padRight;
-        double plotHeight = height - padTop - padBottom;
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        Point pointer = e.GetPosition(this);
+        if (_draggedBand is null)
+        {
+            Cursor = FindNode(pointer) is null ? null : Cursors.Hand;
+            return;
+        }
+
+        if (e.LeftButton != MouseButtonState.Pressed)
+        {
+            EndDrag();
+            return;
+        }
+
+        DragTo(pointer - _grabOffset);
+        e.Handled = true;
+    }
+
+    private void DragTo(Point position)
+    {
+        if (_draggedBand is not { } band || Bands is null || PlotWidth <= 0 || PlotHeight <= 0)
+        {
+            return;
+        }
+
+        // Mantém os pontos selecionáveis mesmo com ganhos iguais e frequências próximas.
+        double x = position.X;
+        Point current = NodePosition(band);
+        if (band.Index > 0)
+        {
+            double left = NodePosition(Bands[band.Index - 1]).X + 9;
+            x = Math.Max(x, Math.Min(current.X, left));
+        }
+
+        if (band.Index + 1 < Bands.Count)
+        {
+            double right = NodePosition(Bands[band.Index + 1]).X - 9;
+            x = Math.Min(x, Math.Max(current.X, right));
+        }
+
+        double ratio = Math.Clamp((x - LeftInset) / PlotWidth, 0, 1);
+        double frequency = Math.Pow(10, LogMinFreq + ratio * (LogMaxFreq - LogMinFreq));
+        double gain = DbRange * (1 - 2 * (position.Y - TopInset) / PlotHeight);
+        band.MoveTo(
+            Math.Abs(current.X - x) < 0.001 ? band.FrequencyHz : (float)Math.Round(frequency),
+            Math.Abs(current.Y - position.Y) < 0.001 ? band.GainDb : (float)Math.Round(gain, 1));
+    }
+
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonUp(e);
+        if (_draggedBand is not null)
+        {
+            DragTo(e.GetPosition(this) - _grabOffset);
+            EndDrag();
+            e.Handled = true;
+        }
+    }
+
+    private void EndDrag()
+    {
+        if (IsMouseCaptured)
+        {
+            ReleaseMouseCapture();
+        }
+    }
+
+    protected override void OnLostMouseCapture(MouseEventArgs e)
+    {
+        base.OnLostMouseCapture(e);
+        _draggedBand = null;
+        Cursor = null;
+        InvalidateVisual();
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        base.OnRender(dc);
+        dc.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
+        if (PlotWidth <= 0 || PlotHeight <= 0 || Bands is null)
+        {
+            return;
+        }
+
+        double padLeft = LeftInset;
+        double padTop = TopInset;
+        double plotWidth = PlotWidth;
+        double plotHeight = PlotHeight;
         double centerY = padTop + (plotHeight * 0.5);
 
         // Grade horizontal (+12 / 0 / -12 dB)
@@ -124,7 +259,7 @@ internal sealed class EqCurveControl : FrameworkElement
             dc.DrawLine(GridPen, new Point(x, topY), new Point(x, bottomY));
         }
 
-        EqBandConfig[] bands = ExtractBands();
+        EqBandConfig[] bands = Bands.Select(band => band.ToConfig()).ToArray();
         int sampleRate = SampleRate > 0 ? SampleRate : 48000;
         bool active = IsEqEnabled;
 
@@ -174,42 +309,13 @@ internal sealed class EqCurveControl : FrameworkElement
 
         // Marcadores das 6 bandas
         Brush nodeFill = active ? NodeActiveBrush : NodeInactiveBrush;
-        for (int i = 0; i < bands.Length; i++)
+        foreach (EqBandViewModel band in Bands)
         {
-            EqBandConfig b = bands[i];
-            double x = FreqToX(b.FrequencyHz, padLeft, plotWidth);
-            double db = Math.Clamp(SixBandEqualizer.EvaluateTotalDb(sampleRate, bands, b.FrequencyHz), -DbRange, DbRange);
-            double y = DbToY(db, padTop, plotHeight);
-            Point center = new(x, y);
-            dc.DrawEllipse(NodeRingBrush, null, center, 4.5, 4.5);
-            dc.DrawEllipse(nodeFill, null, center, 3.0, 3.0);
+            Point center = NodePosition(band);
+            double radius = band == _draggedBand ? 5 : 3.5;
+            dc.DrawEllipse(NodeRingBrush, null, center, radius + 1, radius + 1);
+            dc.DrawEllipse(nodeFill, null, center, radius, radius);
         }
-    }
-
-    private EqBandConfig[] ExtractBands()
-    {
-        if (Bands is System.Collections.IEnumerable enumerable)
-        {
-            List<EqBandConfig> list = [];
-            foreach (object? item in enumerable)
-            {
-                if (item is ViewModels.EqBandViewModel vm)
-                {
-                    list.Add(vm.ToConfig());
-                }
-                else if (item is EqBandConfig cfg)
-                {
-                    list.Add(cfg);
-                }
-            }
-
-            if (list.Count > 0)
-            {
-                return [.. list];
-            }
-        }
-
-        return DestinationProfile.CreateDefaultBands();
     }
 
     private static double FreqToX(double freqHz, double padLeft, double plotWidth)

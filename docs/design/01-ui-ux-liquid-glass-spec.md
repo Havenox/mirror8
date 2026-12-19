@@ -140,6 +140,8 @@ Abre com transição slide horizontal suave ao clicar no botão **`[DSP]`** de q
 
 - **Edição de frequência:** clicar na pill de frequência (ex.: `[230]`) abre campo inline compacto onde o usuário digita `20` a `20000` (aceita sufixo `k`, ex.: `3.5k` → `3500 Hz`), confirma com `Enter` e recalcula instantaneamente o biquad e a curva.
 
+- **Arraste no gráfico:** cada ponto representa o ganho individual da banda no eixo vertical e a frequência em escala logarítmica no horizontal. A curva representa a resposta combinada. O arraste mantém espaço para selecionar os pontos vizinhos. A edição por texto permite aproximá-los até 1 Hz, respeitando a ordem.
+
 ### 4.3 Popover de Configurações (`[⚙]`)
 
 - Toggle **`Iniciar com o Windows`** (grava/remove exclusivamente `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Mirror8`).

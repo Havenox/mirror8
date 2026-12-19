@@ -38,9 +38,14 @@ internal sealed class DeviceDspViewModel : ObservableObject
         _eqEnabled = _baseProfile.EqEnabled;
 
         Bands = [];
-        for (int i = 0; i < DestinationProfile.BandCount; i++)
+        // Perfis antigos permitiam frequências fora de ordem ou repetidas.
+        float minimum = EqBandConfig.MinFrequencyHz;
+        foreach (EqBandConfig band in _baseProfile.EqBands.OrderBy(b => b.FrequencyHz))
         {
-            Bands.Add(new EqBandViewModel(i, _baseProfile.EqBands[i], NotifyProfileChanged));
+            int remaining = DestinationProfile.BandCount - Bands.Count - 1;
+            band.FrequencyHz = Math.Clamp(band.FrequencyHz, minimum, EqBandConfig.MaxFrequencyHz - remaining);
+            Bands.Add(new EqBandViewModel(Bands, band, NotifyProfileChanged));
+            minimum = band.FrequencyHz + 1;
         }
 
         BackCommand = new RelayCommand(onBack);

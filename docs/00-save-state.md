@@ -9,6 +9,12 @@
 
 ---
 
+## Ajustes após a Fase 4
+
+- O DWM recorta a janela inteira. A película WPF permanece fixa durante a abertura. O gráfico permite arrastar cada banda em frequência e ganho, respeitando as vizinhas.
+- Build Release limpo, 48 testes aprovados e zero pacotes vulneráveis. Verificação em memória do controle WPF, dos limites de edição, do Reset e da cobertura dos quatro cantos. Falta conferir a composição DWM na tela.
+- A versão com os ajustes foi publicada em `artifacts/publish-eq/Mirror8.App.exe` porque a instância em execução bloqueava a pasta original.
+
 ## Snapshot do Ambiente Alvo (`Havenox-PC`)
 
 Inspeção somente leitura realizada em 2026-12-19:
