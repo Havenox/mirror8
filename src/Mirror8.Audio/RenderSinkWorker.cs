@@ -287,7 +287,9 @@ internal sealed class RenderSinkWorker : IDisposable
                         continue;
                     }
 
-                    // Ao acordar, pré-inicia o stream em modo pronto.
+                    // Pré-carrega até 10 ms de silêncio antes de Start() para garantir disparo imediato de EventCallback.
+                    PrimeRenderBuffer(audioClient, renderClient, bufferFrameCount);
+
                     int startHr = audioClient.Start();
                     if (startHr == ComGuids.AudclntEDeviceInvalidated ||
                         startHr == ComGuids.AudclntEResourcesInvalidated ||
@@ -300,6 +302,8 @@ internal sealed class RenderSinkWorker : IDisposable
                 }
                 else if (!isStreaming)
                 {
+                    PrimeRenderBuffer(audioClient, renderClient, bufferFrameCount);
+
                     int startHr = audioClient.Start();
                     if (startHr == ComGuids.AudclntEDeviceInvalidated ||
                         startHr == ComGuids.AudclntEResourcesInvalidated ||
@@ -393,6 +397,23 @@ internal sealed class RenderSinkWorker : IDisposable
             DeviceCatalog.ReleaseCom(audioClient);
             DeviceCatalog.ReleaseCom(device);
             DeviceCatalog.ReleaseCom(enumerator);
+        }
+    }
+
+    private void PrimeRenderBuffer(
+        IAudioClient audioClient,
+        IAudioRenderClient renderClient,
+        uint bufferFrameCount)
+    {
+        if (audioClient.GetCurrentPadding(out uint paddingFrames) < 0 || paddingFrames > 0)
+        {
+            return;
+        }
+
+        uint primeFrames = Math.Min(bufferFrameCount, (uint)Math.Max(1, _sampleRate / 100));
+        if (renderClient.GetBuffer(primeFrames, out _) >= 0)
+        {
+            _ = renderClient.ReleaseBuffer(primeFrames, ComGuids.BufferFlagSilent);
         }
     }
 

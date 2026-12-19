@@ -380,41 +380,61 @@ public sealed class AudioEngine : IAudioEngine
 
     private void OnCaptureStateChanged(EngineState state, int sampleRate, string? error)
     {
-        EngineStatusSnapshot next;
-        lock (_controlLock)
+        if (_disposed)
         {
-            if (!_running || _settings.MirroringPaused)
-            {
-                return;
-            }
-
-            if (_sinks.Count > 0 && _sinks.Values.First().SampleRate != sampleRate && sampleRate > 0)
-            {
-                // Se a taxa da fonte mudou dinamicamente, reconcilia os sinks para o novo sampleRate.
-                ReconcilePipelineLocked();
-                return;
-            }
-
-            next = _status with
-            {
-                State = state,
-                SampleRate = sampleRate > 0 ? sampleRate : _status.SampleRate,
-                LastError = error,
-                ActiveDestinationCount = _sinks.Count,
-            };
+            return;
         }
 
-        PublishStatus(next);
+        // Despacha fora da thread do CaptureWorker para jamais causar deadlock com _controlLock durante Stop/Join.
+        _ = ThreadPool.QueueUserWorkItem(_ =>
+        {
+            EngineStatusSnapshot next;
+            lock (_controlLock)
+            {
+                if (_disposed || !_running || _settings.MirroringPaused)
+                {
+                    return;
+                }
+
+                if (_sinks.Count > 0 && _sinks.Values.First().SampleRate != sampleRate && sampleRate > 0)
+                {
+                    // Se a taxa da fonte mudou dinamicamente, reconcilia os sinks para o novo sampleRate.
+                    ReconcilePipelineLocked();
+                    return;
+                }
+
+                next = _status with
+                {
+                    State = state,
+                    SampleRate = sampleRate > 0 ? sampleRate : _status.SampleRate,
+                    LastError = error,
+                    ActiveDestinationCount = _sinks.Count,
+                };
+            }
+
+            PublishStatus(next);
+        });
     }
 
     private void OnSystemDevicesChanged()
     {
-        ReloadDevices();
+        if (_disposed)
+        {
+            return;
+        }
+
+        // Evita trabalho pesado/locks síncronos dentro da thread de callback COM do Windows.
+        _ = ThreadPool.QueueUserWorkItem(static state => ((AudioEngine)state!).ReloadDevices(), this);
     }
 
     private void OnSystemDefaultDeviceChanged(string? newDefaultId)
     {
-        ReloadDevices();
+        if (_disposed)
+        {
+            return;
+        }
+
+        _ = ThreadPool.QueueUserWorkItem(static state => ((AudioEngine)state!).ReloadDevices(), this);
     }
 
     private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
