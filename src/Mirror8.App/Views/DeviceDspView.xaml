@@ -1,0 +1,226 @@
+<UserControl x:Class="Mirror8.App.Views.DeviceDspView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:views="clr-namespace:Mirror8.App.Views"
+             mc:Ignorable="d"
+             d:DesignWidth="392"
+             d:DesignHeight="520">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho com botão voltar -->
+        <Border Grid.Row="0"
+                BorderBrush="#1AFFFFFF"
+                BorderThickness="0,0,0,1"
+                Padding="12,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0"
+                        Style="{StaticResource GlassIconButtonStyle}"
+                        Command="{Binding BackCommand}"
+                        ToolTip="Voltar para Saídas"
+                        Margin="0,0,10,0">
+                    <TextBlock Text="←" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
+                </Button>
+
+                <TextBlock Grid.Column="1"
+                           Text="{Binding DeviceName}"
+                           Style="{StaticResource DeviceNameStyle}"
+                           FontSize="13"
+                           ToolTip="{Binding DeviceName}" />
+            </Grid>
+        </Border>
+
+        <!-- Conteúdo DSP -->
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Padding="14,12">
+            <StackPanel>
+                <!-- Card VOLUME BOOST -->
+                <Border Style="{StaticResource GlassCardStyle}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="VOLUME BOOST" Style="{StaticResource SectionLabelStyle}" />
+                            <ToggleButton HorizontalAlignment="Right"
+                                          Style="{StaticResource AmberPillToggleSwitchStyle}"
+                                          IsChecked="{Binding BoostEnabled, Mode=TwoWay}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="58" />
+                            </Grid.ColumnDefinitions>
+
+                            <Slider Grid.Column="0"
+                                    Style="{StaticResource AmberGlassSliderStyle}"
+                                    Minimum="0"
+                                    Maximum="18"
+                                    SmallChange="0.5"
+                                    LargeChange="1"
+                                    Value="{Binding BoostDb, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    Margin="0,0,8,0" />
+
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding BoostDbText}"
+                                       Style="{StaticResource MonoValueStyle}"
+                                       Foreground="{StaticResource AccentBoostBrush}"
+                                       HorizontalAlignment="Right" />
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock Text="Soft-Limiter anti-clipping"
+                                       FontSize="11.5"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" />
+                            <ToggleButton HorizontalAlignment="Right"
+                                          Style="{StaticResource PillToggleSwitchStyle}"
+                                          IsChecked="{Binding SoftLimiterEnabled, Mode=TwoWay}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Card EQUALIZADOR 6 BANDAS -->
+                <Border Style="{StaticResource GlassCardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="EQUALIZADOR 6 BANDAS" Style="{StaticResource SectionLabelStyle}" />
+                            <ToggleButton HorizontalAlignment="Right"
+                                          Style="{StaticResource PillToggleSwitchStyle}"
+                                          IsChecked="{Binding EqEnabled, Mode=TwoWay}" />
+                        </Grid>
+
+                        <!-- Curva vetorial em tempo real -->
+                        <Border Background="#990A0A0A"
+                                BorderBrush="#1AFFFFFF"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Height="108"
+                                Margin="0,0,0,12"
+                                ClipToBounds="True">
+                            <views:EqCurveControl Bands="{Binding Bands}"
+                                                  CurveVersion="{Binding CurveVersion}"
+                                                  SampleRate="{Binding SampleRate}"
+                                                  IsEqEnabled="{Binding EqEnabled}" />
+                        </Border>
+
+                        <!-- 6 sliders verticais + leitura dB + pill editável de frequência -->
+                        <ItemsControl ItemsSource="{Binding Bands}" Margin="0,0,0,12">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="6" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <Slider Style="{StaticResource VerticalEqSliderStyle}"
+                                                Minimum="-12"
+                                                Maximum="12"
+                                                SmallChange="0.5"
+                                                LargeChange="1"
+                                                Value="{Binding GainDb, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                Margin="0,0,0,6" />
+
+                                        <TextBlock Text="{Binding GainLabel}"
+                                                   Style="{StaticResource MonoValueStyle}"
+                                                   FontSize="10"
+                                                   HorizontalAlignment="Center"
+                                                   Margin="0,0,0,5" />
+
+                                        <!-- Pill de frequência clicável -->
+                                        <Button Command="{Binding BeginEditFrequencyCommand}"
+                                                ToolTip="Clique para editar a frequência (20–20000 Hz; aceita sufixo k)"
+                                                Padding="5,2"
+                                                MinWidth="42">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource GlassButtonStyle}">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsEditingFrequency}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                            <TextBlock Text="{Binding FrequencyLabel}"
+                                                       FontFamily="{StaticResource MonoFontFamily}"
+                                                       FontSize="9.5"
+                                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                                        </Button>
+
+                                        <!-- Editor inline de frequência -->
+                                        <TextBox Text="{Binding EditFrequencyText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                 Visibility="{Binding IsEditingFrequency, Converter={StaticResource BoolToVis}}"
+                                                 Width="46"
+                                                 FontFamily="{StaticResource MonoFontFamily}"
+                                                 FontSize="9.5"
+                                                 TextAlignment="Center"
+                                                 Foreground="{StaticResource TextPrimaryBrush}"
+                                                 Background="#CC1A1A1A"
+                                                 BorderBrush="{StaticResource AccentPrimaryBrush}"
+                                                 BorderThickness="1"
+                                                 Padding="2,2"
+                                                 KeyDown="FrequencyBox_KeyDown"
+                                                 LostFocus="FrequencyBox_LostFocus"
+                                                 IsVisibleChanged="FrequencyBox_IsVisibleChanged" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Presets rápidos + Reset -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                <Button Content="Flat"
+                                        Style="{StaticResource GlassButtonStyle}"
+                                        Command="{Binding ApplyFlatPresetCommand}"
+                                        Padding="8,4"
+                                        Margin="0,0,5,0" />
+                                <Button Content="Bass"
+                                        Style="{StaticResource GlassButtonStyle}"
+                                        Command="{Binding ApplyBassPresetCommand}"
+                                        Padding="8,4"
+                                        Margin="0,0,5,0" />
+                                <Button Content="Vocal"
+                                        Style="{StaticResource GlassButtonStyle}"
+                                        Command="{Binding ApplyVocalPresetCommand}"
+                                        Padding="8,4"
+                                        Margin="0,0,5,0" />
+                                <Button Content="Agudos"
+                                        Style="{StaticResource GlassButtonStyle}"
+                                        Command="{Binding ApplyTreblePresetCommand}"
+                                        Padding="8,4" />
+                            </StackPanel>
+
+                            <Button Grid.Column="1"
+                                    Content="Reset"
+                                    Style="{StaticResource GlassDangerButtonStyle}"
+                                    Command="{Binding ResetCommand}"
+                                    Padding="9,4" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
