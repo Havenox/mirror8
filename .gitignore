@@ -1,0 +1,54 @@
+# .NET / C# / WPF build artifacts
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+publish/
+artifacts/
+out/
+
+# Visual Studio & Rider & VS Code
+.vs/
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+*.DotSettings.user
+*.swp
+*~
+
+# Test results & coverage
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+coverage/
+
+# NuGet
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+packages/
+
+# Local config, secrets & runtime state
+.env
+.env.*
+*.local
+settings.local.json
+crash-reports/
+
+# Windows / OS metadata
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk

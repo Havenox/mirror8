@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <!-- Identidade Familia 8 -->
+    <Authors>Havenox</Authors>
+    <Company>Familia8</Company>
+    <Product>Mirror 8</Product>
+    <Copyright>Copyright (c) 2026 Havenox / Familia 8</Copyright>
+    <Version>0.1.0</Version>
+
+    <!-- Higiene: impede arquivos locais sensiveis de irem para bin/obj -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);.env;.env.*;*.local;config/**;publish/**;artifacts/**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>
