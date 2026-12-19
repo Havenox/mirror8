@@ -11,8 +11,13 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>Mirror8.App</AssemblyName>
     <RootNamespace>Mirror8.App</RootNamespace>
+    <ApplicationIcon>Assets\mirror8.ico</ApplicationIcon>
     <NoWarn>$(NoWarn);CA1716</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\mirror8.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />

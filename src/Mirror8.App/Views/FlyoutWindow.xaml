@@ -4,6 +4,7 @@
         xmlns:views="clr-namespace:Mirror8.App.Views"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="Mirror 8"
+        Icon="/Assets/mirror8.ico"
         Width="392"
         Height="500"
         WindowStyle="None"
