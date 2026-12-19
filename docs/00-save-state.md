@@ -3,9 +3,9 @@
 > **Memória viva do projeto.** Atualize este arquivo ao final de cada fase ou marco relevante para que qualquer agente com contexto vazio retome imediatamente do ponto exato.
 
 - **Última atualização:** 2026-12-19
-- **Fase atual:** **Fase 2 concluída** → pronto para iniciar a **Fase 3 (`Mirror8.App`)**.
+- **Fase atual:** **Fase 3 concluída** → executando **Fase 4 (Auditoria, Smoke Test Real no `Havenox-PC` & Polish Final)**.
 - **Repositório:** `G:\DEV\Mirror8` (branch `main`)
-- **Escopo concluído até aqui:** Fase 0 (docs/ADRs), Fase 1 (`Mirror8.Core` + `Mirror8.Core.Tests`, 48/48 testes) e **Fase 2 (`Mirror8.Audio` — interop COM/WASAPI, Smart Idle, drift compensation, sync de volume somente leitura e `AudioEngine` — 0 warnings, 0 CVEs)**.
+- **Escopo concluído até aqui:** Fase 0 (docs/ADRs), Fase 1 (`Mirror8.Core` + 48/48 testes), Fase 2 (`Mirror8.Audio` WASAPI/COM/Smart Idle/Drift) e **Fase 3 (`Mirror8.App` — Tray Flyout WPF + DWM Acrylic + toggle global Pausar/Retomar + DSP inline 6 bandas — 0 warnings, 0 CVEs, publish `win-x64` OK)**.
 
 ---
 
@@ -45,7 +45,11 @@ Inspeção somente leitura realizada em 2026-12-19:
   - Interop COM Win32/WASAPI direto com GUIDs exatos e vtables verificadas no Windows SDK `10.0.26100.0`.
   - `PolicyConfigClient` seguro, `DeviceCatalog`, `DeviceWatcher` (`IMMNotificationClient`), `MasterVolumeMonitor` (somente leitura, leitura `unsafe` zero-alloc), `CaptureWorker` (MMCSS `"Pro Audio"`, Smart Idle 50 ms / 150 ms, `wakeIfIdle`), `RenderSinkWorker` isolado por destino e `AudioEngine` (anti-auto-espelhamento, pausa global, `PowerModes.Resume`).
   - `dotnet build -c Release`: **0 warnings**, **0 CVEs**.
-- [ ] **Fase 3 — Interface Tray Flyout *Liquid Glass Dark* (`Mirror8.App`)**
+- [x] **Fase 3 — Interface Tray Flyout *Liquid Glass Dark* (`Mirror8.App`)**
+  - WPF + DWM Acrylic real (`AllowsTransparency="False"`, `DWMSBT_TRANSIENTWINDOW = 3`, `DWMWCP_ROUND = 2`, fallback sólido).
+  - `TrayIconService` com ícone vetorial dinâmico, `TrayPlacementHelper` DPI-aware, `SingleInstanceGuard`, `AutostartService` (`HKCU\...\Run` somente sob toggle do usuário).
+  - `OutputsView` (header com badge vivo + **toggle global Pausar/Retomar** sem perder destinos + popover de configurações + card Fonte `0 ms` + cards de destino), `DeviceDspView` (Boost amber + Soft-Limiter + EQ 6 bandas com curva vetorial `EqCurveControl` e pills de frequência editáveis `20–20000` / sufixo `k` + presets + Reset), `FlyoutWindow` (`160 ms` fade/slide, light-dismiss `180 ms`, `Esc` contextual).
+  - `dotnet build -c Release`: **0 warnings**, `dotnet test`: **48/48**, **0 CVEs**, `dotnet publish win-x64`: **OK** (`artifacts/publish/`).
 - [ ] **Fase 4 — Validação Real no `Havenox-PC`, Auditoria & Polish Final**
 
 ---
