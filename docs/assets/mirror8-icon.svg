@@ -1,6 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="256" height="256" role="img" aria-label="Mirror 8">
-  <circle cx="16" cy="16" r="15" fill="#121212" />
-  <circle cx="16" cy="16" r="13.8" fill="none" stroke="#1ED760" stroke-opacity="0.37" stroke-width="1.6" />
-  <ellipse cx="16" cy="11.25" rx="5.5" ry="4.75" fill="none" stroke="#1ED760" stroke-width="2.6" />
-  <ellipse cx="16" cy="20.25" rx="6.5" ry="5.25" fill="none" stroke="#1ED760" stroke-width="2.6" />
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Mirror 8 — Eco" xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="jade" x2="0" y2="1">
+      <stop stop-color="#acffec"/>
+      <stop offset=".46" stop-color="#36f9c1"/>
+      <stop offset="1" stop-color="#06c898"/>
+    </linearGradient>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#d1f6ff"/>
+      <stop offset=".46" stop-color="#64d6ff"/>
+      <stop offset="1" stop-color="#4382ed"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#373f43"/>
+      <stop offset=".46" stop-color="#171e23"/>
+      <stop offset="1" stop-color="#090d12"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#a4b3bb"/>
+      <stop offset=".46" stop-color="#3c464e"/>
+      <stop offset="1" stop-color="#505961"/>
+    </linearGradient>
+    <radialGradient id="bloom">
+      <stop stop-color="#008d85" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#00ffbe" stop-opacity="0"/>
+    </radialGradient>
+    <g id="eight">
+      <path d="M22 10L30 1H52L73 22V35L47 10Z M60 1H73L88 16V46L78 56V20Z M93 22L103 31V52L82 73H69L93 49Z M103 60V73L88 88H58L49 78H84Z M15 88V57L25 48V82L31 88Z M10 81L1 72V51L22 30H35L10 55Z M1 44V31L16 16H47L56 25H20Z"/>
+      <path transform="translate(0 180) scale(1 -1)" d="M22 10L30 1H52L73 22V35L47 10Z M60 1H73L88 16V46L78 56V20Z M93 22L103 31V52L82 73H69L93 49Z M103 60V73L88 88H58L49 78H84Z M15 88V57L25 48V82L31 88Z M10 81L1 72V51L22 30H35L10 55Z M1 44V31L16 16H47L56 25H20Z"/>
+      <path d="M30 68L52 90L30 112V99L39 90L30 81Z"/>
+    </g>
+  </defs>
+  <rect x="2" y="2" width="236" height="236" rx="57" fill="url(#glass)" stroke="url(#rim)" stroke-width="2"/>
+  <rect x="4" y="4" width="232" height="232" rx="55" fill="url(#bloom)"/>
+  <path d="M8 99V59Q8 8 59 8H181Q231 8 232 59V69Q120 42 8 99" fill="#fff" opacity=".035"/>
+  <g opacity=".68">
+    <g transform="translate(102 25) scale(0.95 0.95)" fill="url(#ice)" stroke="url(#ice)" stroke-linejoin="round" stroke-width="1.6">
+      <use xlink:href="#eight"/>
+    </g>
+  </g>
+  <g transform="translate(40 44) scale(.95)" fill="#121b20" stroke="#121b20" stroke-width="8" stroke-linejoin="round">
+    <use xlink:href="#eight"/>
+  </g>
+  <g transform="translate(40 44) scale(0.95 0.95)" fill="url(#jade)" stroke="url(#jade)" stroke-linejoin="round" stroke-width="1.6">
+    <use xlink:href="#eight"/>
+  </g>
 </svg>

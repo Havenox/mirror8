@@ -8,10 +8,10 @@
     <Color x:Key="GlassSurfacePressedColor">#CC282828</Color>
     <Color x:Key="GlassEdgeSpecularColor">#24FFFFFF</Color>
     <Color x:Key="GlassEdgeTopHighlightColor">#33FFFFFF</Color>
-    <Color x:Key="GlassEdgeActiveColor">#401ED760</Color>
+    <Color x:Key="GlassEdgeActiveColor">#4064DCB8</Color>
 
-    <Color x:Key="AccentPrimaryColor">#FF1ED760</Color>
-    <Color x:Key="AccentSecondaryColor">#FF1DB954</Color>
+    <Color x:Key="AccentPrimaryColor">#FF64DCB8</Color>
+    <Color x:Key="AccentSecondaryColor">#FF42B99E</Color>
     <Color x:Key="AccentBoostColor">#FFFBBF24</Color>
     <Color x:Key="DangerRedColor">#FFEF4444</Color>
 
@@ -32,7 +32,7 @@
     <SolidColorBrush x:Key="AccentSecondaryBrush" Color="{StaticResource AccentSecondaryColor}" />
     <SolidColorBrush x:Key="AccentBoostBrush" Color="{StaticResource AccentBoostColor}" />
     <SolidColorBrush x:Key="AccentBoostSoftBrush" Color="#26FBBF24" />
-    <SolidColorBrush x:Key="AccentPrimarySoftBrush" Color="#241ED760" />
+    <SolidColorBrush x:Key="AccentPrimarySoftBrush" Color="#2464DCB8" />
     <SolidColorBrush x:Key="DangerRedBrush" Color="{StaticResource DangerRedColor}" />
     <SolidColorBrush x:Key="DangerSoftBrush" Color="#26EF4444" />
 
@@ -58,7 +58,7 @@
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="ActiveCardBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#B318221B" Offset="0.0" />
+        <GradientStop Color="#B3172724" Offset="0.0" />
         <GradientStop Color="#A6141414" Offset="1.0" />
     </LinearGradientBrush>
 

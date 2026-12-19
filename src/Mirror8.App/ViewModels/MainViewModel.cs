@@ -202,7 +202,7 @@ internal sealed class MainViewModel : ObservableObject
 
     public Brush StatusDotBrush => _status.State switch
     {
-        EngineState.Mirroring => CreateFrozenBrush(0xFF, 0x1E, 0xD7, 0x60),
+        EngineState.Mirroring => CreateFrozenBrush(0xFF, 0x64, 0xDC, 0xB8),
         EngineState.Paused => CreateFrozenBrush(0xFF, 0xFB, 0xBF, 0x24),
         EngineState.Error => CreateFrozenBrush(0xFF, 0xEF, 0x44, 0x44),
         _ => CreateFrozenBrush(0xFF, 0x7A, 0x7A, 0x7A),

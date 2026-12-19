@@ -1,5 +1,5 @@
 <h1>
-  <img src="docs/assets/mirror8-icon.png" alt="Mirror 8" width="34" height="34" align="absmiddle" />
+  <img src="docs/assets/mirror8-icon.png" alt="Mirror 8" width="48" height="48" align="absmiddle" />
   Mirror 8
 </h1>
 
@@ -44,7 +44,7 @@ Apps (YouTube, Spotify, Jogos, Discord)
   - **Volume Boost (`0 dB` a `+18 dB`)** independente por dispositivo + **Soft-Limiter** anti-clipping (`ON` por padrão quando o Boost está ativo).
   - **Equalizador Paramétrico de 6 Bandas** independente por dispositivo (frequência configurável de `20 Hz` a `20.000 Hz`, ganho de `-12 dB` a `+12 dB`, fator `Q` default `1.0`, presets rápidos e gráfico vetorial interativo em tempo real com **arraste direto dos nós** — vertical = dB, horizontal = frequência, bloqueado para não cruzar bandas vizinhas).
   - Persistência automática por `Device ID` do Windows em `%AppData%\Mirror8\settings.json`.
-- **Tray Flyout (*Liquid Glass Dark*):** ícone oficial Mirror 8 na Área de Notificação do Windows 11, no executável e no instalador. Clique abre uma janelinha translúcida com **DWM Acrylic nativo** (recorte de cantos exclusivamente pelo Windows, sem borda dupla), paleta ultra-dark e acento verde Família 8 (`#1ED760`), fechando automaticamente ao clicar fora.
+- **Tray Flyout (*Liquid Glass Dark*):** ícone Eco do Mirror 8 na Área de Notificação do Windows 11, no executável e no instalador. Clique abre uma janelinha translúcida com **DWM Acrylic nativo** (recorte de cantos exclusivamente pelo Windows, sem borda dupla), paleta ultra-dark e acento verde-menta Eco (`#64DCB8`), fechando automaticamente ao clicar fora.
 
 ---
 
@@ -78,7 +78,7 @@ Apps (YouTube, Spotify, Jogos, Discord)
 
 > **Requisito:** Windows 11 (Build `22621+`) e **.NET 10 Desktop Runtime (x64)**.
 
-Comandos de build, teste, auditoria e empacotamento:
+O [SVG Eco](docs/assets/mirror8-icon.svg) é a fonte do ícone. Ao editar o SVG, execute `python scripts/generate-assets.py` antes do build. A geração usa Pillow, Playwright e Microsoft Edge.
 
 ```powershell
 # Compilar em Release (0 erros, 0 warnings)

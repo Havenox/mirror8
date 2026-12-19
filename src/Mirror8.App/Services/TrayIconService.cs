@@ -7,19 +7,22 @@ using Mirror8.Core.Models;
 namespace Mirror8.App.Services;
 
 /// <summary>
-/// Ícone residente na Área de Notificação do Windows com menu contextual e ícone vetorial dinâmico.
+/// Ícone residente na Área de Notificação do Windows com menu contextual e ícone Eco com indicador de estado.
 /// </summary>
 internal sealed partial class TrayIconService : IDisposable
 {
     private readonly NotifyIcon _notifyIcon;
     private readonly ToolStripMenuItem _pauseItem;
     private Icon? _currentIcon;
-    private nint _currentHIcon;
+    private readonly Icon _ecoIcon;
     private EngineState _lastIconState = (EngineState)(-1);
     private bool _disposed;
 
     public TrayIconService()
     {
+        using var stream = System.Windows.Application.GetResourceStream(new Uri("/Mirror8.App;component/Assets/mirror8.ico", UriKind.Relative)).Stream;
+        _ecoIcon = new Icon(stream, 32, 32);
+
         ContextMenuStrip menu = new()
         {
             Renderer = new DarkMenuRenderer(),
@@ -98,7 +101,10 @@ internal sealed partial class TrayIconService : IDisposable
         if (_lastIconState != status.State)
         {
             _lastIconState = status.State;
-            ReplaceIcon(CreateMirror8Icon(status.State));
+            Icon next = CreateStatusIcon(status.State);
+            _notifyIcon.Icon = next;
+            _currentIcon?.Dispose();
+            _currentIcon = next;
         }
     }
 
@@ -113,69 +119,36 @@ internal sealed partial class TrayIconService : IDisposable
         _notifyIcon.Visible = false;
         _notifyIcon.ContextMenuStrip?.Dispose();
         _notifyIcon.Dispose();
-        ReleaseIconHandles();
-    }
-
-    private void ReplaceIcon((Icon icon, nint hIcon) created)
-    {
-        Icon? oldIcon = _currentIcon;
-        nint oldHIcon = _currentHIcon;
-
-        _currentIcon = created.icon;
-        _currentHIcon = created.hIcon;
-        _notifyIcon.Icon = _currentIcon;
-
-        oldIcon?.Dispose();
-        if (oldHIcon != nint.Zero)
-        {
-            _ = DestroyIcon(oldHIcon);
-        }
-    }
-
-    private void ReleaseIconHandles()
-    {
         _currentIcon?.Dispose();
-        _currentIcon = null;
-
-        if (_currentHIcon != nint.Zero)
-        {
-            _ = DestroyIcon(_currentHIcon);
-            _currentHIcon = nint.Zero;
-        }
+        _ecoIcon.Dispose();
     }
 
-    private static (Icon icon, nint hIcon) CreateMirror8Icon(EngineState state)
+    private Icon CreateStatusIcon(EngineState state)
     {
-        const int size = 32;
-        using Bitmap bitmap = new(size, size);
-        using Graphics g = Graphics.FromImage(bitmap);
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.Clear(Color.Transparent);
-
-        // Fundo circular ultra-dark glass
-        using SolidBrush bgBrush = new(Color.FromArgb(245, 18, 18, 18));
-        g.FillEllipse(bgBrush, 1, 1, size - 2, size - 2);
-
-        Color ringColor = state switch
+        Color indicator = state switch
         {
-            EngineState.Mirroring => Color.FromArgb(255, 30, 215, 96), // #1ED760
-            EngineState.Paused => Color.FromArgb(255, 251, 191, 36),   // #FBBF24
-            EngineState.Error => Color.FromArgb(255, 239, 68, 68),     // #EF4444
-            _ => Color.FromArgb(220, 179, 179, 179),                   // Idle
+            EngineState.Mirroring => Color.FromArgb(100, 220, 184),
+            EngineState.Paused => Color.FromArgb(251, 191, 36),
+            EngineState.Error => Color.FromArgb(239, 68, 68),
+            _ => Color.FromArgb(179, 179, 179),
         };
 
-        using Pen outerPen = new(Color.FromArgb(90, ringColor), 1.6f);
-        g.DrawEllipse(outerPen, 2.2f, 2.2f, size - 4.4f, size - 4.4f);
+        using Bitmap bitmap = _ecoIcon.ToBitmap();
+        using Graphics graphics = Graphics.FromImage(bitmap);
+        graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        using SolidBrush brush = new(indicator);
+        graphics.FillEllipse(Brushes.Black, 20, 20, 12, 12);
+        graphics.FillEllipse(brush, 22, 22, 8, 8);
 
-        // Símbolo "8" estilizado em duplo aro espelhado
-        using Pen glyphPen = new(ringColor, 2.6f);
-        g.DrawEllipse(glyphPen, 10.5f, 6.5f, 11f, 9.5f);
-        g.DrawEllipse(glyphPen, 9.5f, 15.0f, 13f, 10.5f);
-
-        nint hIcon = bitmap.GetHicon();
-        Icon icon = (Icon)Icon.FromHandle(hIcon).Clone();
-        _ = DestroyIcon(hIcon);
-        return (icon, nint.Zero);
+        nint handle = bitmap.GetHicon();
+        try
+        {
+            return (Icon)Icon.FromHandle(handle).Clone();
+        }
+        finally
+        {
+            _ = DestroyIcon(handle);
+        }
     }
 
     [LibraryImport("user32.dll", SetLastError = true)]
@@ -201,7 +174,7 @@ internal sealed partial class TrayIconService : IDisposable
     private sealed class DarkColorTable : ProfessionalColorTable
     {
         public override Color MenuItemSelected => Color.FromArgb(40, 40, 40);
-        public override Color MenuItemBorder => Color.FromArgb(64, 30, 215, 96);
+        public override Color MenuItemBorder => Color.FromArgb(100, 100, 220, 184);
         public override Color MenuBorder => Color.FromArgb(50, 255, 255, 255);
         public override Color ToolStripDropDownBackground => Color.FromArgb(24, 24, 24);
         public override Color ImageMarginGradientBegin => Color.FromArgb(24, 24, 24);

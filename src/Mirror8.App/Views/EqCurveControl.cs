@@ -10,7 +10,7 @@ namespace Mirror8.App.Views;
 
 /// <summary>
 /// Controle vetorial leve que desenha grade dB / log-frequência, curva de resposta do EQ 6 bandas
-/// (#1ED760), preenchimento translúcido e marcadores das bandas em tempo real via DrawingContext.
+/// (#64DCB8), preenchimento translúcido e marcadores das bandas em tempo real via DrawingContext.
 /// </summary>
 internal sealed class EqCurveControl : FrameworkElement
 {
@@ -25,9 +25,9 @@ internal sealed class EqCurveControl : FrameworkElement
 
     private static readonly Pen GridPen = CreateFrozenPen(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF), 1.0, dashed: true);
     private static readonly Pen ZeroLinePen = CreateFrozenPen(Color.FromArgb(0x45, 0xFF, 0xFF, 0xFF), 1.0, dashed: false);
-    private static readonly Pen CurveActivePen = CreateFrozenPen(Color.FromArgb(0xFF, 0x1E, 0xD7, 0x60), 2.0, dashed: false);
+    private static readonly Pen CurveActivePen = CreateFrozenPen(Color.FromArgb(0xFF, 0x64, 0xDC, 0xB8), 2.0, dashed: false);
     private static readonly Pen CurveInactivePen = CreateFrozenPen(Color.FromArgb(0x70, 0xB3, 0xB3, 0xB3), 1.6, dashed: false);
-    private static readonly Brush NodeActiveBrush = CreateFrozenBrush(Color.FromArgb(0xFF, 0x1E, 0xD7, 0x60));
+    private static readonly Brush NodeActiveBrush = CreateFrozenBrush(Color.FromArgb(0xFF, 0x64, 0xDC, 0xB8));
     private static readonly Brush NodeInactiveBrush = CreateFrozenBrush(Color.FromArgb(0x88, 0xB3, 0xB3, 0xB3));
     private static readonly Brush NodeRingBrush = CreateFrozenBrush(Color.FromArgb(0xFF, 0x0D, 0x0D, 0x0D));
     private static readonly Brush LabelBrush = CreateFrozenBrush(Color.FromArgb(0x99, 0xB3, 0xB3, 0xB3));
@@ -367,8 +367,8 @@ internal sealed class EqCurveControl : FrameworkElement
 
     private static LinearGradientBrush CreateFillBrush(bool isActive)
     {
-        Color top = isActive ? Color.FromArgb(0x45, 0x1E, 0xD7, 0x60) : Color.FromArgb(0x22, 0xB3, 0xB3, 0xB3);
-        Color bottom = isActive ? Color.FromArgb(0x04, 0x1E, 0xD7, 0x60) : Color.FromArgb(0x02, 0xB3, 0xB3, 0xB3);
+        Color top = isActive ? Color.FromArgb(0x45, 0x64, 0xDC, 0xB8) : Color.FromArgb(0x22, 0xB3, 0xB3, 0xB3);
+        Color bottom = isActive ? Color.FromArgb(0x04, 0x64, 0xDC, 0xB8) : Color.FromArgb(0x02, 0xB3, 0xB3, 0xB3);
         LinearGradientBrush brush = new(top, bottom, new Point(0, 0), new Point(0, 1));
         brush.Freeze();
         return brush;

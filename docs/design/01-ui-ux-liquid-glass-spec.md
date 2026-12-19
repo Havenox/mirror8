@@ -16,9 +16,9 @@ O **Mirror 8** é membro visual da **Família 8**, combinando a paleta **Ultra-D
 | `GlassSurfacePressed` | `#CC282828` | Estado pressionado. |
 | `GlassEdgeSpecular` | `#24FFFFFF` | Borda fina interna de `1px` (efeito placa de vidro). |
 | `GlassEdgeTopHighlight` | `#33FFFFFF` | Linha especular sutil no topo da janela/cards. |
-| `GlassEdgeActive` | `#401ED760` | Borda de card com espelhamento ativo. |
-| `AccentPrimary` | `#FF1ED760` | Verde Mixer 8 — switches ON, curva EQ, dot "Espelhando". |
-| `AccentSecondary` | `#FF1DB954` | Gradiente/glow suave de seleção ativa. |
+| `GlassEdgeActive` | `#4064DCB8` | Borda de card com espelhamento ativo. |
+| `AccentPrimary` | `#FF64DCB8` | Verde-menta Eco — switches ON, curva EQ, dot "Espelhando". |
+| `AccentSecondary` | `#FF42B99E` | Gradiente/glow suave de seleção ativa. |
 | `AccentBoost` | `#FFFBBF24` | Amber — indicador e trilha do Volume Boost ativo. |
 | `DangerRed` | `#FFEF4444` | Mute, erro de endpoint, botão "Sair", reset destrutivo. |
 | `TextPrimary` | `#FFFFFFFF` | Títulos, nomes de dispositivos, valores principais. |
@@ -65,7 +65,7 @@ O **Mirror 8** é membro visual da **Família 8**, combinando a paleta **Ultra-D
 
 ## 3. Comportamento de Tray Flyout (Área de Notificação)
 
-- **Ícone na Bandeja:** ícone vetorial monocromático/verde minimalista (duplo aro/onda representando "Mirror" + "8").
+- **Ícone na Bandeja:** ícone Eco com dois oitos sobrepostos e indicador de estado.
   - **Clique esquerdo:** alterna abrir/fechar o Flyout.
   - **Clique direito:** menu rápido nativo (`Abrir Mirror 8`, `Desativar todos os espelhos`, `Sair`).
 - **Posicionamento DPI-Aware:**
@@ -86,7 +86,7 @@ Toda a experiência ocorre dentro da mesma janelinha — sem abrir janelas secun
 
 ```text
 ┌──────────────────────────────────────────────┐
-│  ◈ MIRROR 8         ● Espelhando · 1    [⚙]  │  ← Header fixo (48 px)
+│    MIRROR 8         ● Espelhando · 1    [⚙]  │  ← Header fixo (48 px)
 ├──────────────────────────────────────────────┤
 │  FONTE (PADRÃO DO WINDOWS)            0 ms   │
 │  ┌────────────────────────────────────────┐  │
@@ -126,7 +126,7 @@ Abre com transição slide horizontal suave ao clicar no botão **`[DSP]`** de q
 │  ┌────────────────────────────────────────┐  │
 │  │  +12 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌  │  │  ← Curva vetorial em tempo real
 │  │    0 ────────╭───╮──────────────────── │  │     escala log 20 Hz – 20 kHz
-│  │  -12 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌  │  │     cor #1ED760 + preench. transl.
+│  │  -12 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌  │  │     cor #64DCB8 + preench. transl.
 │  └────────────────────────────────────────┘  │
 │   │     │     │     │     │     │            │
 │   ●     ●     │     ●     │     ●            │  ← 6 sliders verticais

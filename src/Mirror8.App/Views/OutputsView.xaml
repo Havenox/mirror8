@@ -31,11 +31,10 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="◈"
-                               FontSize="15"
-                               Foreground="{StaticResource AccentPrimaryBrush}"
-                               VerticalAlignment="Center"
-                               Margin="0,0,7,0" />
+                    <Image Source="/Assets/mirror8.ico"
+                           Width="24" Height="24"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           Margin="0,0,7,0" />
                     <TextBlock Text="MIRROR 8"
                                Style="{StaticResource BrandTitleStyle}" />
                 </StackPanel>
